@@ -279,6 +279,50 @@ bool FreeCellGame::MoveFromFoundationToColumn(int foundationIndex, int targetCol
     return true;
 }
 
+bool FreeCellGame::CheckAutoMoveConstraint(int newCardValue, int suit) {
+    int minValue = KING;
+    int maxValue = ACE;
+    int nonEmptyCount = 0;
+
+    for (int i = 0; i < 4; i++) {
+        if (m_foundations[i] != nullptr) {
+            nonEmptyCount++;
+            if (m_foundations[i]->value < minValue) {
+                minValue = m_foundations[i]->value;
+            }
+            if (m_foundations[i]->value > maxValue) {
+                maxValue = m_foundations[i]->value;
+            }
+        }
+    }
+
+    if (nonEmptyCount == 0) {
+        if (newCardValue == ACE) {
+            return true;
+        }
+        return false;
+    }
+
+    int newMin = minValue;
+    int newMax = maxValue;
+
+    int currentSuitValue = ACE - 1;
+    if (m_foundations[suit] != nullptr) {
+        currentSuitValue = m_foundations[suit]->value;
+    }
+
+    if (newCardValue < newMin) {
+        newMin = newCardValue;
+    }
+    if (newCardValue > newMax) {
+        newMax = newCardValue;
+    }
+
+    int gap = newMax - newMin;
+
+    return (gap <= 2);
+}
+
 void FreeCellGame::AutoMoveToFoundation() {
     bool moved = true;
     while (moved) {
@@ -288,7 +332,8 @@ void FreeCellGame::AutoMoveToFoundation() {
             if (m_freeCells[i] != nullptr) {
                 Card card = *m_freeCells[i];
                 int foundationIdx = card.suit;
-                if (CanMoveToFoundation(card, foundationIdx)) {
+                if (CanMoveToFoundation(card, foundationIdx) && 
+                    CheckAutoMoveConstraint(card.value, foundationIdx)) {
                     if (m_foundations[foundationIdx] != nullptr) {
                         delete m_foundations[foundationIdx];
                     }
@@ -304,7 +349,8 @@ void FreeCellGame::AutoMoveToFoundation() {
             if (!m_columns[col].empty()) {
                 Card card = m_columns[col].back();
                 int foundationIdx = card.suit;
-                if (CanMoveToFoundation(card, foundationIdx)) {
+                if (CanMoveToFoundation(card, foundationIdx) &&
+                    CheckAutoMoveConstraint(card.value, foundationIdx)) {
                     if (m_foundations[foundationIdx] != nullptr) {
                         delete m_foundations[foundationIdx];
                     }

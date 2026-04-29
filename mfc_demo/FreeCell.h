@@ -102,4 +102,5 @@ private:
     void DealCards();
     bool CanPlaceOnColumn(const Card& bottomCard, const Card& topCard) const;
     int GetMaxMovableCards(int targetFreeCells, int emptyCols) const;
+    bool CheckAutoMoveConstraint(int newCardValue, int suit);
 };
